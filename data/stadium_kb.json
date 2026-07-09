@@ -1,0 +1,82 @@
+{
+  "documents": [
+    {
+      "id": "kb_seat_general",
+      "tags": ["seat", "section", "find seat", "sitting", "view"],
+      "title": "Finding Seating Sections",
+      "content": "Seating Section 204 is located in Zone B on the upper concourse level. To get there from the main entrances: 1. Head towards the East Concourse (follow the blue signs). 2. Take Ramp 3 up to Level 2. 3. Turn right at the top; the Section 204 entrance is 50 meters ahead. Estimated walk time is 3 minutes. Sections on Level 2 offer excellent sightlines of the south goal."
+    },
+    {
+      "id": "kb_food_stadium_grill",
+      "tags": ["food", "grill", "burger", "concessions", "drink", "beer"],
+      "title": "Stadium Grill Concessions",
+      "content": "Stadium Grill is located in Zone B on Level 1. It offers hamburgers, cheeseburgers, hot dogs, chicken tenders, french fries, and draft beers. Average wait time is 4 minutes."
+    },
+    {
+      "id": "kb_food_taco_fiesta",
+      "tags": ["food", "taco", "mexican", "nacho", "quesadilla", "short queue"],
+      "title": "Taco Fiesta Concessions",
+      "content": "Taco Fiesta is located in Zone A on Level 1. It serves fresh beef and chicken tacos, nachos with hot cheese, and quesadillas. It features the shortest queues in the stadium, with average wait times under 2 minutes."
+    },
+    {
+      "id": "kb_food_noodle_bar",
+      "tags": ["food", "noodle", "ramen", "dumplings", "asian", "stir-fry"],
+      "title": "Noodle Bar Concessions",
+      "content": "Noodle Bar is located in Zone D on Level 2. It serves pork and vegetarian ramen, beef stir-fry, and steamed chicken dumplings. Popular vendor with average wait times of 8 minutes."
+    },
+    {
+      "id": "kb_food_dietary_halal",
+      "tags": ["food", "halal", "dietary", "shawarma", "biryani", "mediterranean"],
+      "title": "Halal and Mediterranean Dietary Concessions",
+      "content": "Certified Halal options are available at: 1. Al-Amir Kitchen (Zone B, Level 2) serving chicken/beef shawarma and falafel wraps. 2. Saffron Bites (Zone D, Level 1) serving chicken biryani, lamb kebabs, and naan wraps. 3. Mediterranean Grill (Zone A, Level 2) serving halal-certified burgers and lamb kofta."
+    },
+    {
+      "id": "kb_restroom_east",
+      "tags": ["restroom", "bathroom", "toilet", "washroom", "east wing", "level 1"],
+      "title": "East Wing Restrooms",
+      "content": "Restrooms on Level 1, East Wing are a 1-minute walk from Zone B. Current occupancy is typically moderate, with wait times around 1 minute. Includes baby changing tables and accessible toilets."
+    },
+    {
+      "id": "kb_restroom_level2",
+      "tags": ["restroom", "bathroom", "toilet", "washroom", "level 2", "less crowded"],
+      "title": "Level 2 Corridor Restrooms",
+      "content": "Restrooms located in the Level 2 Section 200 corridor are a 2-minute walk from Zone B / Section 204. These are the least crowded restrooms on the upper level, with typical occupancy below 35% and no wait times."
+    },
+    {
+      "id": "kb_restroom_special",
+      "tags": ["restroom", "bathroom", "accessible", "family", "baby"],
+      "title": "Accessible and Family Restrooms",
+      "content": "Wheelchair-accessible restrooms are available at all concourse locations on the ground floor. Dedicated Family restrooms equipped with private nursing areas and diaper changing stations are situated in the East and West Wings."
+    },
+    {
+      "id": "kb_transit_metro",
+      "tags": ["transit", "metro", "train", "subway", "station", "penn station", "nyc"],
+      "title": "Meadowlands Metro Station Transit",
+      "content": "Meadowlands Station is an 8-minute walk from Gate A (North Exit). Follow the covered walkway directly to the station entrance. NJ Transit runs frequent trains: NYC Penn Station departures leave every 5-10 minutes, and Hoboken departures leave every 15 minutes."
+    },
+    {
+      "id": "kb_transit_rideshare",
+      "tags": ["rideshare", "uber", "lyft", "taxi", "pickup", "lot k"],
+      "title": "Rideshare and Taxi Pick-up",
+      "content": "The designated rideshare (Uber, Lyft) and taxi staging area is located in Parking Lot K, which is a 5-minute walk from Gate D (South Exit). Follow signs for Rideshare Zone K. Average wait times post-match are 8-12 minutes."
+    },
+    {
+      "id": "kb_transit_shuttles",
+      "tags": ["shuttle", "bus", "times square", "newark", "airport", "free shuttle"],
+      "title": "FIFA Official Shuttle Buses",
+      "content": "Free official tournament shuttle buses run frequently: Route TS1 to Times Square departs from Bay C every 10 minutes, and Route EWR1 to Newark Liberty Airport departs from Bay A every 15 minutes. Shuttles run until 2 hours after the final whistle."
+    },
+    {
+      "id": "kb_accessibility_general",
+      "tags": ["accessibility", "wheelchair", "disabled", "elevator", "ramp", "blind", "deaf"],
+      "title": "Stadium Accessibility Facilities",
+      "content": "Ramps are available at all gate entrances. Elevators connecting all concourse levels are situated in Zones A, D, F, and J. Dedicated wheelchair seating is located in Sections 104, 118, 204, and 318. Audio-described commentary for visually-impaired fans is broadcast on FM 94.5. Sign language interpreters are present at information desks inside Gates A & D."
+    },
+    {
+      "id": "kb_exits_general",
+      "tags": ["exit", "gate", "leave", "emergency", "escape", "north", "south"],
+      "title": "Stadium Gates and Emergency Exits",
+      "content": "The nearest exit is East Gate (Gate B), a 2-minute walk from Zone B. Follow green EXIT signs. Other exits: Gate A (North, low density, closest to Metro), Gate D (South, medium density, closest to Lot K Rideshare), and Gate C (West, high density). In emergencies, follow red strobe paths to direct ground exits."
+    }
+  ]
+}
