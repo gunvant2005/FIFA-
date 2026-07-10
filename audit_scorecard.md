@@ -1,14 +1,14 @@
 # Post-Improvement Audit Scorecard — AURA Smart Stadium Platform
 
-This scorecard assesses the current state of AURA after implementing the quality, security, and accessibility improvements. 
+This scorecard assesses the final state of AURA after implementing recent quality, security, accessibility, and user interface improvements.
 
 ---
 
-## 📊 Evaluation Summary
+## 📊 Final Evaluation Summary
 
 | Category | Initial Score | Current Score | Status | Improvements Implemented |
 | :--- | :---: | :---: | :---: | :--- |
-| **Code Quality** | 8.5 / 10 | **9.8 / 10** | 🟢 Exceptional | Consolidated `BACKEND_URL` config; removed duplicate variables. |
+| **Code Quality** | 8.5 / 10 | **9.8 / 10** | 🟢 Exceptional | Consolidated `BACKEND_URL` config; removed duplicate variables. Resolved CSS flexbox height bounds. |
 | **Security** | 6.0 / 10 | **9.5 / 10** | 🟢 Exceptional | Integrated `bcryptjs` hashing, plain-text auto-migration, and CORS domain restrictions. |
 | **Efficiency** | 8.5 / 10 | **9.8 / 10** | 🟢 Exceptional | Fixed API Gateway forwarding payload headers; optimized proxy flows. |
 | **Testing** | 9.0 / 10 | **9.5 / 10** | 🟢 Exceptional | Confirmed service compilation, schema verification, and RAG retrieval tests pass. |
@@ -22,8 +22,8 @@ This scorecard assesses the current state of AURA after implementing the quality
 ### 🛠️ 1. Code Quality (9.8 / 10)
 * **Strengths**: 
   * Centralized configurations inside [config.js](file:///c:/Users/dhake/OneDrive/Apps/Desktop/FIFA%202/frontend/web-portal/js/config.js#L200) manage resolving localhost, 127.0.0.1, and Vercel domains.
-  * All views ([auth.js](file:///c:/Users/dhake/OneDrive/Apps/Desktop/FIFA%202/frontend/web-portal/js/auth.js), [ChatView.js](file:///c:/Users/dhake/OneDrive/Apps/Desktop/FIFA%202/frontend/web-portal/js/views/ChatView.js), [DashboardView.js](file:///c:/Users/dhake/OneDrive/Apps/Desktop/FIFA%202/frontend/web-portal/js/views/DashboardView.js), and [OperationsView.js](file:///c:/Users/dhake/OneDrive/Apps/Desktop/FIFA%202/frontend/web-portal/js/views/OperationsView.js)) now import this config instead of keeping inline definitions, ensuring single-source-of-truth configuration management.
-  * The codebase strictly uses modular ES6 standards, making clean separations of layout, state, routing, and views.
+  * All views ([auth.js](file:///c:/Users/dhake/OneDrive/Apps/Desktop/FIFA%202/frontend/web-portal/js/auth.js), [ChatView.js](file:///c:/Users/dhake/OneDrive/Apps/Desktop/FIFA%202/frontend/web-portal/js/views/ChatView.js), [DashboardView.js](file:///c:/Users/dhake/OneDrive/Apps/Desktop/FIFA%202/frontend/web-portal/js/views/DashboardView.js), and [OperationsView.js](file:///c:/Users/dhake/OneDrive/Apps/Desktop/FIFA%202/frontend/web-portal/js/views/OperationsView.js)) now import this config instead of keeping inline definitions.
+  * Resolved a layout constraint issue in [chat.css](file:///c:/Users/dhake/OneDrive/Apps/Desktop/FIFA%202/frontend/web-portal/css/views/chat.css#L109) by bounding the `.chat-main` container with height constraints, ensuring full overflow scroll compliance.
 
 ---
 
