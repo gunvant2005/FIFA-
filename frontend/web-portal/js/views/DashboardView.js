@@ -9,7 +9,9 @@ import { getDensityColor, clamp, createInterval } from '../utils.js';
 import { AreaChart } from '../charts/AreaChart.js';
 
 let fanFlowChart = null;
-const BACKEND_URL = 'http://localhost:8000';
+const BACKEND_URL = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.hostname === '') 
+    ? 'http://localhost:8000' 
+    : window.location.origin;
 
 /** One-time DOM setup */
 export function init() {

@@ -6,7 +6,9 @@
 import { INCIDENTS, PREDICTIONS, DECISIONS, RESOURCES, STAFF } from '../config.js';
 import { showToast } from '../core/notifications.js';
 
-const BACKEND_URL = 'http://localhost:8000';
+const BACKEND_URL = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.hostname === '') 
+    ? 'http://localhost:8000' 
+    : window.location.origin;
 
 export function init() {
     renderDecisions();

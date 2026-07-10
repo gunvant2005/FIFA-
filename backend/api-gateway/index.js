@@ -17,6 +17,14 @@ app.use(express.json());
 
 // Forwarding helper function
 function forwardRequest(options, reqBody, res) {
+    let bodyData = null;
+    if (reqBody) {
+        bodyData = JSON.stringify(reqBody);
+        options.headers = options.headers || {};
+        options.headers['Content-Length'] = Buffer.byteLength(bodyData);
+        options.headers['Content-Type'] = options.headers['Content-Type'] || 'application/json';
+    }
+
     const serviceReq = http.request(options, (serviceRes) => {
         let body = '';
         serviceRes.on('data', chunk => body += chunk);
@@ -34,8 +42,8 @@ function forwardRequest(options, reqBody, res) {
         res.status(502).json({ error: "Service unavailable", details: err.message });
     });
 
-    if (reqBody) {
-        serviceReq.write(JSON.stringify(reqBody));
+    if (bodyData) {
+        serviceReq.write(bodyData);
     }
     serviceReq.end();
 }

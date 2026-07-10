@@ -5,7 +5,9 @@
 
 import { showToast } from './core/notifications.js';
 
-const BACKEND_URL = 'http://localhost:8000';
+const BACKEND_URL = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.hostname === '') 
+    ? 'http://localhost:8000' 
+    : window.location.origin;
 
 export function initAuth() {
     const authScreen = document.getElementById('auth-screen');
@@ -146,6 +148,11 @@ export function initAuth() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ username, password })
             });
+
+            const contentType = res.headers.get('content-type') || '';
+            if (!contentType.includes('application/json')) {
+                throw new Error('Server returned an invalid response (non-JSON). Is the backend server running on port 8000?');
+            }
             const data = await res.json();
 
             if (res.ok && data.success) {
@@ -243,6 +250,11 @@ export function initAuth() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ username, password, role })
             });
+
+            const contentType = res.headers.get('content-type') || '';
+            if (!contentType.includes('application/json')) {
+                throw new Error('Server returned an invalid response (non-JSON). Is the backend server running on port 8000?');
+            }
             const data = await res.json();
 
             if (res.ok && data.success) {
@@ -326,9 +338,7 @@ export function initAuth() {
         document.getElementById('login-password').value = '';
     };
     profileLogoutBtn?.addEventListener('click', () => {
-        if (confirm("Are you sure you want to log out from AURA?")) {
-            triggerLogout();
-        }
+        triggerLogout();
     });
 
     // Profile Form Submit Update
@@ -356,6 +366,11 @@ export function initAuth() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ token, nickname, avatar, newPassword })
             });
+
+            const contentType = res.headers.get('content-type') || '';
+            if (!contentType.includes('application/json')) {
+                throw new Error('Server returned an invalid response (non-JSON). Is the backend server running on port 8000?');
+            }
             const data = await res.json();
 
             if (res.ok && data.success) {
