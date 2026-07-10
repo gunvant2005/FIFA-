@@ -7,20 +7,62 @@ const cors = require('cors');
 const jwt = require('jsonwebtoken');
 const fs = require('fs');
 const path = require('path');
+const bcrypt = require('bcryptjs');
 const app = express();
 const PORT = process.env.PORT || 8001;
 
 const JWT_SECRET = process.env.JWT_SECRET || 'wc-2026-aura-super-secret-key';
 const DB_PATH = path.join(__dirname, '../../data/db.json');
 
-app.use(cors());
+// Restrict CORS to local development and Vercel staging/production domains
+app.use(cors({
+    origin: function (origin, callback) {
+        if (!origin) return callback(null, true);
+        try {
+            const hostname = new URL(origin).hostname;
+            const isAllowed = hostname === 'localhost' || 
+                              hostname === '127.0.0.1' || 
+                              hostname.startsWith('192.168.') || 
+                              hostname.startsWith('10.') || 
+                              hostname.endsWith('.vercel.app');
+            if (isAllowed) {
+                callback(null, true);
+            } else {
+                callback(new Error('Not allowed by CORS'));
+            }
+        } catch (e) {
+            callback(new Error('Invalid Origin'));
+        }
+    },
+    credentials: true
+}));
+
 app.use(express.json());
+
+// Automatically migrate plain text passwords to bcrypt hashes
+function migratePasswords(users) {
+    let updated = false;
+    users.forEach(user => {
+        if (user.password && !user.password.startsWith('$2a$') && !user.password.startsWith('$2b$')) {
+            user.password = bcrypt.hashSync(user.password, 10);
+            updated = true;
+        }
+    });
+    return updated;
+}
 
 // Load database users helper
 function getUsers() {
     try {
         const raw = fs.readFileSync(DB_PATH, 'utf8');
-        return JSON.parse(raw).users || [];
+        const db = JSON.parse(raw);
+        const users = db.users || [];
+        if (migratePasswords(users)) {
+            db.users = users;
+            fs.writeFileSync(DB_PATH, JSON.stringify(db, null, 2), 'utf8');
+            console.log("[Auth Service] Hashed and migrated plain-text user passwords successfully.");
+        }
+        return users;
     } catch (e) {
         console.error("Error reading database", e);
         return [];
@@ -47,9 +89,10 @@ app.get('/health', (req, res) => {
 app.post('/login', (req, res) => {
     const { username, password } = req.body;
     const users = getUsers();
-    const user = users.find(u => u.username === username && u.password === password);
+    const user = users.find(u => u.username === username);
+    const isValid = user && bcrypt.compareSync(password, user.password);
 
-    if (user) {
+    if (isValid) {
         // Sign token valid for 24h
         const token = jwt.sign(
             { username: user.username, role: user.role },
@@ -75,8 +118,9 @@ app.post('/register', (req, res) => {
     
     // Assign role based on request parameter (default to fan)
     const userRole = role === 'stadium_manager' ? 'stadium_manager' : 'fan';
+    const hashedPassword = bcrypt.hashSync(password, 10);
     
-    const newUser = { username, password, role: userRole };
+    const newUser = { username, password: hashedPassword, role: userRole };
     users.push(newUser);
     if (saveUsers(users)) {
         res.json({ success: true, message: 'User registered successfully', role: userRole });

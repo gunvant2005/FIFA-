@@ -5,10 +5,7 @@
 
 import { getState, setState } from '../state.js';
 import { formatMessage } from '../utils.js';
-
-const BACKEND_URL = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.hostname === '') 
-    ? 'http://localhost:8000' 
-    : window.location.origin;
+import { BACKEND_URL } from '../config.js';
 
 // ── Fallback Chat Response Patterns ──
 const chatResponses = {

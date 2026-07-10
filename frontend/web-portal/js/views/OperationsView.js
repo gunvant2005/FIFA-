@@ -3,12 +3,8 @@
    Incidents, predictions, decisions, staff, authentication, broadcasts
    ============================================= */
 
-import { INCIDENTS, PREDICTIONS, DECISIONS, RESOURCES, STAFF } from '../config.js';
+import { INCIDENTS, PREDICTIONS, DECISIONS, RESOURCES, STAFF, BACKEND_URL } from '../config.js';
 import { showToast } from '../core/notifications.js';
-
-const BACKEND_URL = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.hostname === '') 
-    ? 'http://localhost:8000' 
-    : window.location.origin;
 
 export function init() {
     renderDecisions();

@@ -4,10 +4,7 @@
    ============================================= */
 
 import { showToast } from './core/notifications.js';
-
-const BACKEND_URL = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.hostname === '') 
-    ? 'http://localhost:8000' 
-    : window.location.origin;
+import { BACKEND_URL } from './config.js';
 
 export function initAuth() {
     const authScreen = document.getElementById('auth-screen');

@@ -7,11 +7,34 @@ const cors = require('cors');
 const jwt = require('jsonwebtoken');
 const fs = require('fs');
 const path = require('path');
+const bcrypt = require('bcryptjs');
 
 const app = express();
 const PORT = process.env.PORT || 8002;
 
-app.use(cors());
+// Restrict CORS to local development and Vercel staging/production domains
+app.use(cors({
+    origin: function (origin, callback) {
+        if (!origin) return callback(null, true);
+        try {
+            const hostname = new URL(origin).hostname;
+            const isAllowed = hostname === 'localhost' || 
+                              hostname === '127.0.0.1' || 
+                              hostname.startsWith('192.168.') || 
+                              hostname.startsWith('10.') || 
+                              hostname.endsWith('.vercel.app');
+            if (isAllowed) {
+                callback(null, true);
+            } else {
+                callback(new Error('Not allowed by CORS'));
+            }
+        } catch (e) {
+            callback(new Error('Invalid Origin'));
+        }
+    },
+    credentials: true
+}));
+
 app.use(express.json());
 
 const JWT_SECRET = process.env.JWT_SECRET || 'wc-2026-aura-super-secret-key';
@@ -54,7 +77,9 @@ app.post('/profile/update', (req, res) => {
         // Apply updates
         if (nickname) user.nickname = nickname;
         if (avatar) user.avatar = avatar;
-        if (newPassword) user.password = newPassword;
+        if (newPassword) {
+            user.password = bcrypt.hashSync(newPassword, 10);
+        }
         
         if (saveDB(db)) {
             res.json({ 

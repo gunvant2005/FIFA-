@@ -9,10 +9,33 @@ const cors = require('cors');
 const jwt = require('jsonwebtoken');
 const fs = require('fs');
 const path = require('path');
+const bcrypt = require('bcryptjs');
 
 const app = express();
 
-app.use(cors());
+// Restrict CORS to local development and Vercel staging/production domains
+app.use(cors({
+    origin: function (origin, callback) {
+        if (!origin) return callback(null, true);
+        try {
+            const hostname = new URL(origin).hostname;
+            const isAllowed = hostname === 'localhost' || 
+                              hostname === '127.0.0.1' || 
+                              hostname.startsWith('192.168.') || 
+                              hostname.startsWith('10.') || 
+                              hostname.endsWith('.vercel.app');
+            if (isAllowed) {
+                callback(null, true);
+            } else {
+                callback(new Error('Not allowed by CORS'));
+            }
+        } catch (e) {
+            callback(new Error('Invalid Origin'));
+        }
+    },
+    credentials: true
+}));
+
 app.use(express.json());
 
 const JWT_SECRET = process.env.JWT_SECRET || 'wc-2026-aura-super-secret-key';
@@ -99,18 +122,37 @@ const fallbackDB = {
 // In-memory cache for database state
 let memoryDB = null;
 
+// Automatically migrate plain text passwords to bcrypt hashes
+function migratePasswords(users) {
+    let updated = false;
+    users.forEach(user => {
+        if (user.password && !user.password.startsWith('$2a$') && !user.password.startsWith('$2b$')) {
+            user.password = bcrypt.hashSync(user.password, 10);
+            updated = true;
+        }
+    });
+    return updated;
+}
+
 function readDB() {
     if (memoryDB) return memoryDB;
     try {
         if (fs.existsSync(DB_PATH)) {
             const raw = fs.readFileSync(DB_PATH, 'utf8');
             memoryDB = JSON.parse(raw);
+            if (migratePasswords(memoryDB.users || [])) {
+                writeDB(memoryDB);
+                console.log("[Unified API] Hashed and migrated plain-text user passwords successfully.");
+            }
             return memoryDB;
         }
     } catch (e) {
         console.error("Error reading database file, using fallback:", e.message);
     }
     memoryDB = JSON.parse(JSON.stringify(fallbackDB));
+    if (migratePasswords(memoryDB.users || [])) {
+        console.log("[Unified API] Hashed and migrated plain-text fallback user passwords successfully.");
+    }
     return memoryDB;
 }
 
@@ -179,9 +221,10 @@ app.post('/api/auth/login', (req, res) => {
     const { username, password } = req.body;
     const db = readDB();
     const users = db.users || [];
-    const user = users.find(u => u.username === username && u.password === password);
+    const user = users.find(u => u.username === username);
+    const isValid = user && bcrypt.compareSync(password, user.password);
 
-    if (user) {
+    if (isValid) {
         const token = jwt.sign(
             { username: user.username, role: user.role },
             JWT_SECRET,
@@ -206,7 +249,8 @@ app.post('/api/auth/register', (req, res) => {
     }
     
     const userRole = role === 'stadium_manager' ? 'stadium_manager' : 'fan';
-    const newUser = { username, password, role: userRole };
+    const hashedPassword = bcrypt.hashSync(password, 10);
+    const newUser = { username, password: hashedPassword, role: userRole };
     users.push(newUser);
     db.users = users;
     if (writeDB(db)) {
@@ -231,7 +275,9 @@ app.post('/api/user/update', (req, res) => {
         
         if (nickname) user.nickname = nickname;
         if (avatar) user.avatar = avatar;
-        if (newPassword) user.password = newPassword;
+        if (newPassword) {
+            user.password = bcrypt.hashSync(newPassword, 10);
+        }
         
         if (writeDB(db)) {
             res.json({ 

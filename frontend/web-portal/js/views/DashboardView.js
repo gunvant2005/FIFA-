@@ -4,14 +4,11 @@
    ============================================= */
 
 import { getState, setState } from '../state.js';
-import { GATES, ALERTS, AI_SUMMARIES, STADIUM, INTERVALS } from '../config.js';
+import { GATES, ALERTS, AI_SUMMARIES, STADIUM, INTERVALS, BACKEND_URL } from '../config.js';
 import { getDensityColor, clamp, createInterval } from '../utils.js';
 import { AreaChart } from '../charts/AreaChart.js';
 
 let fanFlowChart = null;
-const BACKEND_URL = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.hostname === '') 
-    ? 'http://localhost:8000' 
-    : window.location.origin;
 
 /** One-time DOM setup */
 export function init() {

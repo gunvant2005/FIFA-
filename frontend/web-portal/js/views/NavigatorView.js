@@ -20,6 +20,16 @@ export function enter() {
     return cleanups;
 }
 
+function updateZoneAriaLabels() {
+    const zones = document.querySelectorAll('.stadium-zone');
+    zones.forEach(zone => {
+        const zoneId = zone.dataset.zone;
+        const density = zone.dataset.density;
+        const colors = getDensityColor(parseInt(density));
+        zone.setAttribute('aria-label', `Zone ${zoneId}. Crowd density ${density}%. Status ${colors.label}. Press Enter or Space to highlight.`);
+    });
+}
+
 function initZoneColors() {
     const zones = document.querySelectorAll('.stadium-zone');
     zones.forEach(zone => {
@@ -28,6 +38,7 @@ function initZoneColors() {
         zone.style.fill = colors.fill;
         zone.style.stroke = colors.stroke;
     });
+    updateZoneAriaLabels();
 }
 
 function initTooltips() {
@@ -35,13 +46,19 @@ function initTooltips() {
     const tooltip = document.getElementById('zone-tooltip');
 
     zones.forEach(zone => {
-        zone.addEventListener('mouseenter', () => {
+        const showTooltip = () => {
             const density = zone.dataset.density;
             const zoneId = zone.dataset.zone;
             const colors = getDensityColor(parseInt(density));
             tooltip.innerHTML = `<strong>Zone ${zoneId}</strong><br>Density: ${density}% (${colors.label})<br>Capacity: ~6,000 seats`;
             tooltip.classList.add('visible');
-        });
+        };
+
+        const hideTooltip = () => {
+            tooltip.classList.remove('visible');
+        };
+
+        zone.addEventListener('mouseenter', showTooltip);
 
         zone.addEventListener('mousemove', (e) => {
             const mapArea = document.querySelector('.map-area');
@@ -50,8 +67,43 @@ function initTooltips() {
             tooltip.style.top = (e.clientY - rect.top - 10) + 'px';
         });
 
-        zone.addEventListener('mouseleave', () => {
-            tooltip.classList.remove('visible');
+        zone.addEventListener('mouseleave', hideTooltip);
+
+        // ── Keyboard Focus / Blur Accessibility ──
+        zone.addEventListener('focus', () => {
+            showTooltip();
+            const bbox = zone.getBBox();
+            const mapArea = document.querySelector('.map-area');
+            const svg = document.getElementById('stadium-map');
+            const rect = mapArea.getBoundingClientRect();
+
+            try {
+                const pt = svg.createSVGPoint();
+                pt.x = bbox.x + bbox.width / 2;
+                pt.y = bbox.y + bbox.height / 2;
+                const screenPt = pt.matrixTransform(svg.getScreenCTM());
+                tooltip.style.left = (screenPt.clientX - rect.left + 15) + 'px';
+                tooltip.style.top = (screenPt.clientY - rect.top - 10) + 'px';
+            } catch (err) {
+                // Fallback positioning
+                tooltip.style.left = '50%';
+                tooltip.style.top = '10%';
+            }
+        });
+
+        zone.addEventListener('blur', hideTooltip);
+
+        // ── Keyboard Click (Enter/Space) Accessibility ──
+        zone.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                const zoneId = zone.dataset.zone;
+                const density = zone.dataset.density;
+                const colors = getDensityColor(parseInt(density));
+                import('../core/notifications.js').then(m => {
+                    m.showToast('info', `Zone ${zoneId} Highlighted`, `Current density is ${density}% (${colors.label}).`);
+                });
+            }
         });
     });
 }
@@ -95,4 +147,5 @@ function updateDensities() {
         zone.style.fill = colors.fill;
         zone.style.stroke = colors.stroke;
     });
+    updateZoneAriaLabels();
 }
