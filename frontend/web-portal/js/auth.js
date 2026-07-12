@@ -179,7 +179,11 @@ export function initAuth() {
                 throw new Error(data.message || 'Invalid username or password');
             }
         } catch (err) {
-            // Offline fallbacks
+            // ── DEMO / OFFLINE SIMULATION FALLBACK ──
+            // If the backend services are not running (e.g. during local offline demonstrations),
+            // AURA allows fallback access with these predefined developer credentials:
+            // - Username: 'admin' / Password: 'password123' (Stadium Manager role)
+            // - Username: 'guest' / Password: 'guest123' (General Fan role)
             if ((username === 'admin' && password === 'password123') || (username === 'guest' && password === 'guest123')) {
                 const mockRole = username === 'admin' ? 'stadium_manager' : 'fan';
                 sessionStorage.setItem('aura_user_token', 'mock-offline-token');
@@ -245,7 +249,7 @@ export function initAuth() {
             const res = await fetch(`${BACKEND_URL}/api/auth/register`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ username, password, role })
+                body: JSON.stringify({ username, password, role, staffPasscode: passcode })
             });
 
             const contentType = res.headers.get('content-type') || '';

@@ -5,9 +5,9 @@
    ============================================= */
 
 const express = require('express');
-const cors = require('cors');
 const fs = require('fs');
 const path = require('path');
+const { createCorsMiddleware } = require('../shared/cors');
 const app = express();
 const PORT = process.env.PORT || 8006;
 
@@ -18,8 +18,19 @@ const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const DB_PATH = path.join(__dirname, '../../data/db.json');
 const SYSTEM_PROMPTS_PATH = path.join(__dirname, '../../ai-services/genai-chat/prompt_templates/system_prompts.json');
 
-app.use(cors());
+// Restrict CORS to local development and Vercel staging/production domains
+app.use(createCorsMiddleware());
 app.use(express.json());
+
+// ── In-Memory Cache for system prompts ──
+let _cachedPrompts = null;
+
+// ── Debounced metrics write (avoids disk write on every poll) ──
+let _metricsWriteTimer = null;
+function debouncedWriteDB(data) {
+    if (_metricsWriteTimer) clearTimeout(_metricsWriteTimer);
+    _metricsWriteTimer = setTimeout(() => writeDB(data), 30000);
+}
 
 // Helper: read db
 function readDB() {
@@ -41,15 +52,17 @@ function writeDB(data) {
     }
 }
 
-// Load System Prompt Config
+// Load System Prompt Config (cached after first read)
 function getSystemPrompt(role) {
-    try {
-        const raw = fs.readFileSync(SYSTEM_PROMPTS_PATH, 'utf8');
-        const prompts = JSON.parse(raw);
-        return prompts[role] || "";
-    } catch (e) {
-        return "";
+    if (!_cachedPrompts) {
+        try {
+            const raw = fs.readFileSync(SYSTEM_PROMPTS_PATH, 'utf8');
+            _cachedPrompts = JSON.parse(raw);
+        } catch (e) {
+            _cachedPrompts = {};
+        }
     }
+    return _cachedPrompts[role] || "";
 }
 
 app.get('/health', (req, res) => {
@@ -67,7 +80,7 @@ app.get('/metrics', (req, res) => {
     metrics.transportArrivals += Math.round(Math.random() * 20);
     
     db.metrics = metrics;
-    writeDB(db);
+    debouncedWriteDB(db); // Debounced: writes to disk at most every 30 seconds
 
     res.json(metrics);
 });
@@ -88,7 +101,7 @@ app.post('/incidents', (req, res) => {
     const db = readDB();
     const list = db.incidents || [];
     const newInc = {
-        id: list.length + 1,
+        id: Date.now(),  // Unique timestamp-based ID (safe even if incidents are deleted)
         type,
         status: "active",
         summary,
@@ -108,6 +121,9 @@ app.post('/incidents', (req, res) => {
 // POST Broadcast message
 app.post('/broadcast', (req, res) => {
     const { target, message } = req.body;
+    if (!target || !message) {
+        return res.status(400).json({ error: "Missing required fields: target, message" });
+    }
     console.log(`[BROADCAST TO ${target.toUpperCase()}]: ${message}`);
     res.json({ success: true, timestamp: new Date() });
 });

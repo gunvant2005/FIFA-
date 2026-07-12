@@ -4,9 +4,9 @@
    ============================================= */
 
 const express = require('express');
-const cors = require('cors');
 const fs = require('fs');
 const path = require('path');
+const { createCorsMiddleware } = require('../shared/cors');
 const app = express();
 const PORT = process.env.PORT || 8008;
 
@@ -17,30 +17,41 @@ const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const SYSTEM_PROMPTS_PATH = path.join(__dirname, '../../ai-services/genai-chat/prompt_templates/system_prompts.json');
 const KB_PATH = path.join(__dirname, '../../data/stadium_kb.json');
 
-app.use(cors());
+// Restrict CORS to local development and Vercel staging/production domains
+app.use(createCorsMiddleware());
 app.use(express.json());
 
-// Load System Prompt Config
+// ── In-Memory Caches (avoid disk reads on every request) ──
+let _cachedKB = null;
+let _cachedSystemPrompt = null;
+
+// Load System Prompt Config (cached after first read)
 function getSystemPrompt() {
+    if (_cachedSystemPrompt !== null) return _cachedSystemPrompt;
     try {
         const raw = fs.readFileSync(SYSTEM_PROMPTS_PATH, 'utf8');
         const prompts = JSON.parse(raw);
-        return prompts.general_stadium_assistant || "";
+        _cachedSystemPrompt = prompts.general_stadium_assistant || "";
+        return _cachedSystemPrompt;
     } catch (e) {
-        return "You are AURA, the AI Unified Real-time Assistant for the FIFA World Cup 2026. Provide fans, staff, and volunteers with helpful, accurate information.";
+        _cachedSystemPrompt = "You are AURA, the AI Unified Real-time Assistant for the FIFA World Cup 2026. Provide fans, staff, and volunteers with helpful, accurate information.";
+        return _cachedSystemPrompt;
     }
 }
 
-// Local RAG Context Retrieval Engine
+// Local RAG Context Retrieval Engine (KB cached in memory)
 function retrieveContext(query) {
     try {
-        if (!fs.existsSync(KB_PATH)) {
-            console.warn("Knowledge base file does not exist at:", KB_PATH);
-            return [];
+        // Load KB into memory on first call
+        if (!_cachedKB) {
+            if (!fs.existsSync(KB_PATH)) {
+                console.warn("Knowledge base file does not exist at:", KB_PATH);
+                return [];
+            }
+            const raw = fs.readFileSync(KB_PATH, 'utf8');
+            _cachedKB = JSON.parse(raw);
         }
-        const raw = fs.readFileSync(KB_PATH, 'utf8');
-        const kb = JSON.parse(raw);
-        const docs = kb.documents || [];
+        const docs = _cachedKB.documents || [];
         
         // Clean query into tokens
         const tokens = query.toLowerCase()

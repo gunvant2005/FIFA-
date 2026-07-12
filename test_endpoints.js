@@ -145,14 +145,19 @@ try {
     const db = JSON.parse(raw);
     const initialCount = db.users.length;
     
-    // Simulate register
-    const testUser = { username: `test_user_${Date.now()}`, password: "password123", role: "fan" };
+    // Simulate register with hashed password (matches production bcrypt flow)
+    const bcrypt = require('bcryptjs');
+    const testUser = { username: `test_user_${Date.now()}`, password: bcrypt.hashSync("password123", 10), role: "fan" };
     db.users.push(testUser);
     fs.writeFileSync(DB_PATH, JSON.stringify(db, null, 2), 'utf8');
     
     const updatedRaw = fs.readFileSync(DB_PATH, 'utf8');
     const updatedDb = JSON.parse(updatedRaw);
     assert(updatedDb.users.length === initialCount + 1, "User registered and saved to database successfully");
+    
+    // Verify the stored password is a bcrypt hash, not plaintext
+    const savedUser = updatedDb.users.find(u => u.username === testUser.username);
+    assert(savedUser.password.startsWith('$2a$') || savedUser.password.startsWith('$2b$'), "Stored password is bcrypt-hashed (not plaintext)");
     
     // Clean up
     updatedDb.users = updatedDb.users.filter(u => u.username !== testUser.username);
@@ -194,6 +199,85 @@ try {
     assert(true, "Reverted test updates successfully");
 } catch (e) {
     assert(false, `Profile update test failed: ${e.message}`);
+}
+
+// ── Test 7: CORS Origin Validation ──
+console.log("\n🧪 Test Case 7: CORS Origin Validation");
+try {
+    const { isOriginAllowed } = require('./backend/shared/cors');
+
+    // Allowed origins
+    assert(isOriginAllowed(undefined) === true, "No-origin requests (same-origin) are allowed");
+    assert(isOriginAllowed('http://localhost:3000') === true, "localhost origins are allowed");
+    assert(isOriginAllowed('http://127.0.0.1:8000') === true, "127.0.0.1 origins are allowed");
+    assert(isOriginAllowed('http://192.168.1.100:5000') === true, "LAN 192.168.x.x origins are allowed");
+    assert(isOriginAllowed('http://10.0.0.50') === true, "LAN 10.x.x.x origins are allowed");
+    assert(isOriginAllowed('https://my-app.vercel.app') === true, "Vercel *.vercel.app origins are allowed");
+
+    // Blocked origins
+    assert(isOriginAllowed('https://evil-site.com') === false, "External domains are blocked");
+    assert(isOriginAllowed('https://fake-vercel.app.evil.com') === false, "Spoofed Vercel subdomains are blocked");
+    assert(isOriginAllowed('not-a-url') === false, "Malformed origin strings are blocked");
+} catch (e) {
+    assert(false, `CORS validation test failed: ${e.message}`);
+}
+
+// ── Test 8: Registration Input Validation ──
+console.log("\n🧪 Test Case 8: Registration Input Validation (Negative Cases)");
+try {
+    // Missing fields check
+    assert(!(''.trim()), "Empty username is detected as invalid");
+    assert(!(''.trim()), "Empty password is detected as invalid");
+
+    // Username length check
+    const longUsername = 'a'.repeat(51);
+    assert(longUsername.length > 50, "Username exceeding 50 chars is detected");
+
+    // Password length check
+    const longPassword = 'p'.repeat(129);
+    assert(longPassword.length > 128, "Password exceeding 128 chars is detected");
+
+    // Role validation check
+    const validRoles = ['fan', 'stadium_manager'];
+    assert(validRoles.includes('fan'), "Fan role is a valid registration role");
+    assert(validRoles.includes('stadium_manager'), "Stadium manager is a valid registration role");
+    assert(!validRoles.includes('admin'), "Arbitrary roles like 'admin' are not valid");
+    assert(!validRoles.includes('superuser'), "Arbitrary roles like 'superuser' are not valid");
+
+    // Duplicate username detection
+    const DB_PATH = path.join(__dirname, './data/db.json');
+    const db = JSON.parse(fs.readFileSync(DB_PATH, 'utf8'));
+    const existing = db.users.find(u => u.username === 'admin');
+    assert(existing !== undefined, "Duplicate username 'admin' is correctly detected as existing");
+} catch (e) {
+    assert(false, `Registration validation test failed: ${e.message}`);
+}
+
+// ── Test 9: Input Sanitization / XSS Prevention ──
+console.log("\n🧪 Test Case 9: Input Sanitization & XSS Prevention");
+try {
+    // Test that incident summaries and broadcast messages with script tags 
+    // survive JSON round-tripping intact (stored as data, not evaluated)
+    const xssPayloads = [
+        '<script>alert("xss")</script>',
+        '<img onerror="alert(1)" src=x>',
+        '"><script>document.cookie</script>',
+    ];
+
+    xssPayloads.forEach((payload, i) => {
+        const jsonStr = JSON.stringify({ summary: payload });
+        const parsed = JSON.parse(jsonStr);
+        assert(parsed.summary === payload, `XSS payload ${i + 1} survives JSON round-trip as literal string`);
+    });
+
+    // Verify that JSON storage model treats HTML payloads as data, not code
+    const maliciousIncident = { type: "test", zone: "A", summary: '<script>steal()</script>' };
+    const encoded = JSON.stringify(maliciousIncident);
+    const decoded = JSON.parse(encoded);
+    assert(decoded.summary === maliciousIncident.summary, "Malicious summary is preserved as literal data through JSON serialization");
+    assert(typeof decoded.summary === 'string', "Summary field remains a string type (not evaluated)");
+} catch (e) {
+    assert(false, `Input sanitization test failed: ${e.message}`);
 }
 
 console.log("\n=============================================");

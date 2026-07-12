@@ -74,7 +74,7 @@ AURA bridges the gap between stadium organizers, venue staff, and fans. By lever
 ### 1. Configure Environment variables
 Ensure you have a `.env` file at the root. Set your Gemini API key:
 ```env
-JWT_SECRET=wc-2026-aura-super-secret-key
+JWT_SECRET=your_jwt_secret_here
 GEMINI_API_KEY=your_gemini_api_key_here
 ```
 *(If the key is left empty, AURA runs in **Offline RAG Simulator Mode**, grounding all chat searches and dashboard reports in the local database seeds.)*

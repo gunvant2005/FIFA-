@@ -51,7 +51,7 @@ const fallbackDB = {
     "users": [
         {
             "username": "admin",
-            "password": "password123",
+            "password": "$2a$10$V1a79xQvK2N.11Rqy6fLku9W2t6tMebCymB47Pux1C2a8Lg7jFhP6",
             "role": "stadium_manager"
         }
     ],
@@ -237,10 +237,27 @@ app.post('/api/auth/login', (req, res) => {
 });
 
 app.post('/api/auth/register', (req, res) => {
-    const { username, password, role } = req.body;
+    const { username, password, role, staffPasscode } = req.body;
     if (!username || !password) {
         return res.status(400).json({ success: false, message: 'Username and password are required' });
     }
+
+    // Input length validation to prevent abuse
+    if (username.length > 50) {
+        return res.status(400).json({ success: false, message: 'Username must be 50 characters or fewer' });
+    }
+    if (password.length > 128) {
+        return res.status(400).json({ success: false, message: 'Password must be 128 characters or fewer' });
+    }
+
+    // Server-side staff passcode verification
+    const STAFF_PASSCODE = process.env.STAFF_PASSCODE || 'FIFA2026';
+    if (role === 'stadium_manager') {
+        if (!staffPasscode || staffPasscode !== STAFF_PASSCODE) {
+            return res.status(403).json({ success: false, message: 'Invalid staff passcode' });
+        }
+    }
+
     const db = readDB();
     const users = db.users || [];
     const existing = users.find(u => u.username === username);
@@ -322,7 +339,7 @@ app.post('/api/incidents', verifyStaffToken, (req, res) => {
     const db = readDB();
     const list = db.incidents || [];
     const newInc = {
-        id: list.length + 1,
+        id: Date.now(),  // Unique timestamp-based ID (safe even if incidents are deleted)
         type,
         status: "active",
         summary,
@@ -341,6 +358,9 @@ app.post('/api/incidents', verifyStaffToken, (req, res) => {
 
 app.post('/api/broadcast', verifyStaffToken, (req, res) => {
     const { target, message } = req.body;
+    if (!target || !message) {
+        return res.status(400).json({ error: "Missing required fields: target, message" });
+    }
     console.log(`[BROADCAST TO ${target.toUpperCase()}]: ${message}`);
     res.json({ success: true, timestamp: new Date() });
 });
@@ -492,16 +512,22 @@ app.get('/api/metrics/summary', async (req, res) => {
 
 // ── Chat/RAG Service Endpoints ──
 
-// Local RAG Context Retrieval Engine
+// ── In-Memory KB Cache ──
+let _cachedKB = null;
+
+// Local RAG Context Retrieval Engine (KB cached in memory)
 function retrieveContext(query) {
     try {
-        if (!fs.existsSync(KB_PATH)) {
-            console.warn("Knowledge base file does not exist at:", KB_PATH);
-            return [];
+        // Load KB into memory on first call
+        if (!_cachedKB) {
+            if (!fs.existsSync(KB_PATH)) {
+                console.warn("Knowledge base file does not exist at:", KB_PATH);
+                return [];
+            }
+            const raw = fs.readFileSync(KB_PATH, 'utf8');
+            _cachedKB = JSON.parse(raw);
         }
-        const raw = fs.readFileSync(KB_PATH, 'utf8');
-        const kb = JSON.parse(raw);
-        const docs = kb.documents || [];
+        const docs = _cachedKB.documents || [];
         
         const tokens = query.toLowerCase()
             .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?]/g, "")

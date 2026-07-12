@@ -69,8 +69,10 @@ function createLockOverlay() {
             Authorized stadium staff login required to access security incident feeds and trigger deployments.
         </p>
         <div style="display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 280px;">
-            <input type="text" id="ops-login-username" placeholder="Username (admin)" style="width: 100%; padding: 10px 14px; border-radius: var(--radius-sm); background: var(--bg-tertiary); color: white; border: 1px solid var(--border-subtle);">
-            <input type="password" id="ops-login-password" placeholder="Password (password123)" style="width: 100%; padding: 10px 14px; border-radius: var(--radius-sm); background: var(--bg-tertiary); color: white; border: 1px solid var(--border-subtle);">
+            <label for="ops-login-username" class="sr-only">Username</label>
+            <input type="text" id="ops-login-username" placeholder="Username (admin)" aria-label="Operations login username" style="width: 100%; padding: 10px 14px; border-radius: var(--radius-sm); background: var(--bg-tertiary); color: white; border: 1px solid var(--border-subtle);">
+            <label for="ops-login-password" class="sr-only">Password</label>
+            <input type="password" id="ops-login-password" placeholder="Password (password123)" aria-label="Operations login password" style="width: 100%; padding: 10px 14px; border-radius: var(--radius-sm); background: var(--bg-tertiary); color: white; border: 1px solid var(--border-subtle);">
             <button id="ops-login-submit" class="btn-primary" style="width: 100%; padding: 10px; border-radius: var(--radius-sm);">Authenticate</button>
             <div id="ops-login-error" style="color: var(--danger); font-size: 11px; text-align: center; display: none;">Invalid credentials</div>
         </div>
@@ -121,7 +123,9 @@ async function handleLogin() {
             throw new Error(data.message || 'Auth failed');
         }
     } catch (e) {
-        // Offline Fallback Login
+        // ── DEMO / OFFLINE SIMULATION FALLBACK ──
+        // If the backend auth-service is down or inaccessible, allows stadium manager access via:
+        // Username: 'admin' / Password: 'password123'
         if (user === 'admin' && pass === 'password123') {
             sessionStorage.setItem('aura_staff_token', 'mock-offline-token');
             sessionStorage.setItem('aura_staff_role', 'stadium_manager');

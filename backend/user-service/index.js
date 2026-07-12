@@ -3,37 +3,17 @@
    ============================================= */
 
 const express = require('express');
-const cors = require('cors');
 const jwt = require('jsonwebtoken');
 const fs = require('fs');
 const path = require('path');
 const bcrypt = require('bcryptjs');
+const { createCorsMiddleware } = require('../shared/cors');
 
 const app = express();
 const PORT = process.env.PORT || 8002;
 
 // Restrict CORS to local development and Vercel staging/production domains
-app.use(cors({
-    origin: function (origin, callback) {
-        if (!origin) return callback(null, true);
-        try {
-            const hostname = new URL(origin).hostname;
-            const isAllowed = hostname === 'localhost' || 
-                              hostname === '127.0.0.1' || 
-                              hostname.startsWith('192.168.') || 
-                              hostname.startsWith('10.') || 
-                              hostname.endsWith('.vercel.app');
-            if (isAllowed) {
-                callback(null, true);
-            } else {
-                callback(new Error('Not allowed by CORS'));
-            }
-        } catch (e) {
-            callback(new Error('Invalid Origin'));
-        }
-    },
-    credentials: true
-}));
+app.use(createCorsMiddleware());
 
 app.use(express.json());
 

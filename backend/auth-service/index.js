@@ -3,39 +3,22 @@
    ============================================= */
 
 const express = require('express');
-const cors = require('cors');
 const jwt = require('jsonwebtoken');
 const fs = require('fs');
 const path = require('path');
 const bcrypt = require('bcryptjs');
+const { createCorsMiddleware } = require('../shared/cors');
 const app = express();
 const PORT = process.env.PORT || 8001;
 
 const JWT_SECRET = process.env.JWT_SECRET || 'wc-2026-aura-super-secret-key';
 const DB_PATH = path.join(__dirname, '../../data/db.json');
 
+// Staff registration passcode (server-side validation)
+const STAFF_PASSCODE = process.env.STAFF_PASSCODE || 'FIFA2026';
+
 // Restrict CORS to local development and Vercel staging/production domains
-app.use(cors({
-    origin: function (origin, callback) {
-        if (!origin) return callback(null, true);
-        try {
-            const hostname = new URL(origin).hostname;
-            const isAllowed = hostname === 'localhost' || 
-                              hostname === '127.0.0.1' || 
-                              hostname.startsWith('192.168.') || 
-                              hostname.startsWith('10.') || 
-                              hostname.endsWith('.vercel.app');
-            if (isAllowed) {
-                callback(null, true);
-            } else {
-                callback(new Error('Not allowed by CORS'));
-            }
-        } catch (e) {
-            callback(new Error('Invalid Origin'));
-        }
-    },
-    credentials: true
-}));
+app.use(createCorsMiddleware());
 
 app.use(express.json());
 
@@ -106,10 +89,26 @@ app.post('/login', (req, res) => {
 });
 
 app.post('/register', (req, res) => {
-    const { username, password, role } = req.body;
+    const { username, password, role, staffPasscode } = req.body;
     if (!username || !password) {
         return res.status(400).json({ success: false, message: 'Username and password are required' });
     }
+
+    // Input length validation to prevent abuse
+    if (username.length > 50) {
+        return res.status(400).json({ success: false, message: 'Username must be 50 characters or fewer' });
+    }
+    if (password.length > 128) {
+        return res.status(400).json({ success: false, message: 'Password must be 128 characters or fewer' });
+    }
+
+    // Server-side staff passcode verification
+    if (role === 'stadium_manager') {
+        if (!staffPasscode || staffPasscode !== STAFF_PASSCODE) {
+            return res.status(403).json({ success: false, message: 'Invalid staff passcode' });
+        }
+    }
+
     const users = getUsers();
     const existing = users.find(u => u.username === username);
     if (existing) {

@@ -26,8 +26,11 @@
     <link rel="stylesheet" href="css/views/sustainability.css">
 </head>
 <body>
+    <!-- Skip Navigation Link for Keyboard Accessibility -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
     <!-- Particle Background -->
-    <canvas id="particles-canvas"></canvas>
+    <canvas id="particles-canvas" aria-hidden="true"></canvas>
 
     <div id="app-layout" style="display: none;">
     <!-- Sidebar Navigation -->
@@ -134,7 +137,7 @@
         <div class="view-container" id="view-container">
 
             <!-- ==================== DASHBOARD VIEW ==================== -->
-            <section class="view active" id="view-dashboard">
+            <section class="view active" id="view-dashboard" aria-label="Command Center Dashboard">
                 <!-- KPI Row -->
                 <div class="kpi-row">
                     <div class="kpi-card" id="kpi-fans">
@@ -238,14 +241,15 @@
             </section>
 
             <!-- ==================== CHAT VIEW ==================== -->
-            <section class="view" id="view-chat">
+            <section class="view" id="view-chat" aria-label="AI Fan Assistant Chat">
                 <div class="chat-container">
                     <!-- Chat Sidebar -->
                     <div class="chat-sidebar">
                         <div class="chat-sidebar-header">
                             <h3>AURA Assistant</h3>
                             <div class="language-selector">
-                                <select id="language-select">
+                            <label for="language-select" class="sr-only">Select language</label>
+                                <select id="language-select" aria-label="Select chat language">
                                     <option value="en">🇺🇸 English</option>
                                     <option value="es">🇪🇸 Español</option>
                                     <option value="pt">🇧🇷 Português</option>
@@ -313,7 +317,8 @@
                         </div>
                         <div class="chat-input-area">
                             <div class="chat-input-wrapper">
-                                <input type="text" id="chat-input" placeholder="Ask AURA anything..." autocomplete="off">
+                                <label for="chat-input" class="sr-only">Chat message input</label>
+                                <input type="text" id="chat-input" placeholder="Ask AURA anything..." autocomplete="off" aria-label="Type your message to AURA AI assistant">
                                 <button class="voice-btn" id="voice-btn" aria-label="Voice input">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
                                 </button>
@@ -327,7 +332,7 @@
             </section>
 
             <!-- ==================== NAVIGATOR VIEW ==================== -->
-            <section class="view" id="view-navigator">
+            <section class="view" id="view-navigator" aria-label="Stadium Navigator Map">
                 <div class="navigator-container">
                     <div class="navigator-controls">
                         <h3>Stadium Map</h3>
@@ -428,7 +433,7 @@
             </section>
 
             <!-- ==================== OPERATIONS VIEW ==================== -->
-            <section class="view" id="view-operations">
+            <section class="view" id="view-operations" aria-label="Operations Copilot">
                 <div class="ops-grid">
                     <!-- CCTV Live Feed -->
                     <div class="glass-card ops-cctv">
@@ -536,7 +541,7 @@
             </section>
 
             <!-- ==================== TRANSPORT VIEW ==================== -->
-            <section class="view" id="view-transport">
+            <section class="view" id="view-transport" aria-label="Transport Intelligence">
                 <div class="transport-grid">
                     <!-- Traffic Status -->
                     <div class="glass-card transport-traffic">
@@ -602,7 +607,7 @@
             </section>
 
             <!-- ==================== SUSTAINABILITY VIEW ==================== -->
-            <section class="view" id="view-sustainability">
+            <section class="view" id="view-sustainability" aria-label="Sustainability Dashboard">
                 <div class="sustain-grid">
                     <!-- Sustainability Score -->
                     <div class="glass-card sustain-score">
@@ -804,7 +809,7 @@
     </div>
 
     <!-- Notification Toast Container -->
-    <div class="toast-container" id="toast-container"></div>
+    <div class="toast-container" id="toast-container" role="alert" aria-live="assertive" aria-atomic="true"></div>
 
     <script type="module" src="js/app.js"></script>
 </body>
